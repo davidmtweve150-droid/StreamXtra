@@ -13,25 +13,100 @@
             margin: 0;
             padding: 0;
         }
-        .admin-container {
-            max-width: 500px;
-            margin: 60px auto;
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 220px;
+            background: #20232a;
+            padding: 30px 0 0 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            color: #3498db;
+            margin-bottom: 40px;
+        }
+        .sidebar nav {
+            width: 100%;
+        }
+        .sidebar nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar nav ul li {
+            margin-bottom: 18px;
+        }
+        .sidebar nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 12px 30px;
+            display: block;
+            border-left: 4px solid transparent;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .sidebar nav ul li a.active, .sidebar nav ul li a:hover {
+            background: #232a34;
+            border-left: 4px solid #3498db;
+            color: #3498db;
+        }
+        .main-content {
+            flex: 1;
+            padding: 40px 5vw 40px 5vw;
+            background: #181c22;
+        }
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .dashboard-card {
+            background: #232a34;
+            border-radius: 10px;
+            padding: 30px 40px;
+            min-width: 220px;
+            flex: 1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .dashboard-card h3 {
+            font-size: 1.1rem;
+            color: #bbb;
+            margin-bottom: 10px;
+        }
+        .dashboard-card .stat {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .admin-section {
+            display: none;
+        }
+        .admin-section.active {
+            display: block;
+        }
+        .movie-form {
             background: #232a34;
             border-radius: 10px;
             padding: 30px 40px;
             box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+            max-width: 500px;
+            margin: 0 auto 40px auto;
         }
-        h2 {
-            text-align: center;
-            margin-bottom: 30px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        label {
+        .movie-form label {
             display: block;
             margin-bottom: 8px;
             font-weight: 500;
         }
-        input, textarea {
+        .movie-form input, .movie-form textarea {
             width: 100%;
             padding: 10px;
             margin-bottom: 18px;
@@ -41,7 +116,7 @@
             color: #fff;
             font-size: 1rem;
         }
-        button {
+        .movie-form button {
             width: 100%;
             padding: 12px;
             background: #3498db;
@@ -54,17 +129,29 @@
             cursor: pointer;
             transition: background 0.2s;
         }
-        button:hover {
+        .movie-form button:hover {
             background: #217dbb;
         }
         .movie-list {
-            margin-top: 40px;
+            margin-top: 20px;
         }
         .movie-item {
             background: #222831;
             border-radius: 6px;
             padding: 12px 18px;
             margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .movie-item img {
+            width: 80px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .movie-info {
+            flex: 1;
         }
         .movie-title {
             font-weight: 600;
@@ -73,28 +160,103 @@
             color: #bbb;
             font-size: 0.95rem;
         }
+        .movie-actions button {
+            background: #e74c3c;
+            margin-top: 8px;
+            width: auto;
+            padding: 8px 16px;
+        }
+        @media (max-width: 900px) {
+            .admin-layout { flex-direction: column; }
+            .sidebar { width: 100%; flex-direction: row; justify-content: center; box-shadow: none; }
+            .sidebar nav ul { display: flex; flex-direction: row; }
+            .sidebar nav ul li { margin: 0 10px 0 0; }
+            .main-content { padding: 30px 2vw; }
+        }
+        @media (max-width: 600px) {
+            .dashboard { flex-direction: column; gap: 16px; }
+            .dashboard-card { padding: 18px 10px; }
+            .movie-form { padding: 18px 10px; }
+        }
     </style>
 </head>
 <body>
-    <div class="admin-container">
-        <h2>Admin: Upload Movie</h2>
-        <form id="movieForm">
-            <label for="title">Movie Title</label>
-            <input type="text" id="title" name="title" required>
-            <label for="desc">Description</label>
-            <textarea id="desc" name="desc" rows="3" required></textarea>
-            <label for="poster">Poster Image URL</label>
-            <input type="url" id="poster" name="poster" required>
-            <label for="videoUrl">Video Stream URL (HLS/MP4)</label>
-            <input type="url" id="videoUrl" name="videoUrl" placeholder="https://..." required>
-            <button type="submit">Add Movie</button>
-        </form>
-        <div class="movie-list" id="movieList">
-            <!-- Movies will appear here -->
-        </div>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <h1>StreamXtra Studio</h1>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" data-section="dashboard">Dashboard</a></li>
+                    <li><a href="#" data-section="movies">Movies</a></li>
+                    <li><a href="#" data-section="analytics">Analytics</a></li>
+                    <li><a href="#" data-section="settings">Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <section id="dashboard" class="admin-section active">
+                <h2>Dashboard</h2>
+                <div class="dashboard">
+                    <div class="dashboard-card">
+                        <h3>Total Movies</h3>
+                        <div class="stat" id="stat-movies">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Recent Uploads</h3>
+                        <div class="stat" id="stat-recent">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Views (Demo)</h3>
+                        <div class="stat">1,234</div>
+                    </div>
+                </div>
+            </section>
+            <section id="movies" class="admin-section">
+                <h2>Manage Movies</h2>
+                <form id="movieForm" class="movie-form">
+                    <label for="title">Movie Title</label>
+                    <input type="text" id="title" name="title" required>
+                    <label for="desc">Description</label>
+                    <textarea id="desc" name="desc" rows="3" required></textarea>
+                    <label for="poster">Poster Image URL</label>
+                    <input type="url" id="poster" name="poster" required>
+                    <label for="videoUrl">Video Stream URL (HLS/MP4)</label>
+                    <input type="url" id="videoUrl" name="videoUrl" placeholder="https://..." required>
+                    <button type="submit">Add Movie</button>
+                </form>
+                <div class="movie-list" id="movieList">
+                    <!-- Movies will appear here -->
+                </div>
+            </section>
+            <section id="analytics" class="admin-section">
+                <h2>Analytics</h2>
+                <div style="background:#232a34;padding:30px 20px;border-radius:10px;text-align:center;">Analytics features coming soon!</div>
+            </section>
+            <section id="settings" class="admin-section">
+                <h2>Settings</h2>
+                <div style="background:#232a34;padding:30px 20px;border-radius:10px;text-align:center;">Settings features coming soon!</div>
+            </section>
+        </main>
     </div>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script>
+        // Sidebar navigation SPA
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.sidebar nav ul li a');
+            const sections = document.querySelectorAll('.admin-section');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    const section = link.getAttribute('data-section');
+                    sections.forEach(sec => sec.classList.remove('active'));
+                    const el = document.getElementById(section);
+                    if (el) el.classList.add('active');
+                });
+            });
+        });
+
         // Backend API URL
         const API_URL = 'https://streamxtra-backend.onrender.com';
         let token = '';
@@ -126,40 +288,45 @@
             const res = await fetch(API_URL + '/api/movies');
             const movies = await res.json();
             movieList.innerHTML = '';
+            // Dashboard stats
+            document.getElementById('stat-movies').textContent = movies.length;
+            document.getElementById('stat-recent').textContent = movies.slice(-5).length;
             movies.forEach((movie) => {
                 const div = document.createElement('div');
                 div.className = 'movie-item';
-                div.innerHTML = `<div class='movie-title'>${movie.title}</div><div class='movie-desc'>${movie.desc}</div><img src='${movie.poster}' alt='Poster' style='width:100%;max-width:180px;margin:10px 0;border-radius:6px;'><div style='color:#bbb;font-size:0.95rem;margin:6px 0;'>Video: <a href='${movie.videoUrl}' target='_blank' style='color:#3498db;'>${movie.videoUrl}</a></div><button onclick='removeMovie(${movie.id})' style='background:#e74c3c;margin-top:8px;'>Delete</button>`;
+                div.innerHTML = `<img src='${movie.poster}' alt='Poster'><div class='movie-info'><div class='movie-title'>${movie.title}</div><div class='movie-desc'>${movie.desc}</div><div style='color:#bbb;font-size:0.95rem;margin:6px 0;'>Video: <a href='${movie.videoUrl}' target='_blank' style='color:#3498db;'>${movie.videoUrl}</a></div></div><div class='movie-actions'><button onclick='removeMovie(${movie.id})'>Delete</button></div>`;
                 movieList.appendChild(div);
             });
         }
 
         // Add movie via backend
-        form.onsubmit = async function(e) {
-            e.preventDefault();
-            if (!token) {
-                const ok = await adminLogin();
-                if (!ok) return;
-            }
-            const title = form.title.value.trim();
-            const desc = form.desc.value.trim();
-            const poster = form.poster.value.trim();
-            const videoUrl = form.videoUrl.value.trim();
-            if (!title || !desc || !poster || !videoUrl) return;
-            const res = await fetch(API_URL + '/api/movies', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                },
-                body: JSON.stringify({ title, desc, poster, videoUrl })
-            });
-            if (res.ok) {
-                form.reset();
-            } else {
-                alert('Failed to add movie.');
-            }
-        };
+        if (form) {
+            form.onsubmit = async function(e) {
+                e.preventDefault();
+                if (!token) {
+                    const ok = await adminLogin();
+                    if (!ok) return;
+                }
+                const title = form.title.value.trim();
+                const desc = form.desc.value.trim();
+                const poster = form.poster.value.trim();
+                const videoUrl = form.videoUrl.value.trim();
+                if (!title || !desc || !poster || !videoUrl) return;
+                const res = await fetch(API_URL + '/api/movies', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ title, desc, poster, videoUrl })
+                });
+                if (res.ok) {
+                    form.reset();
+                } else {
+                    alert('Failed to add movie.');
+                }
+            };
+        }
 
         // Remove movie via backend
         window.removeMovie = async function(id) {
