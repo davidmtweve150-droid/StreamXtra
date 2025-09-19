@@ -93,43 +93,97 @@
             <!-- Movies will appear here -->
         </div>
     </div>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script>
-        // Simple local storage movie manager
+        // Backend API URL
+        const API_URL = 'https://streamxtra-backend.onrender.com';
+        let token = '';
         const form = document.getElementById('movieForm');
         const movieList = document.getElementById('movieList');
 
-        function renderMovies() {
-            const movies = JSON.parse(localStorage.getItem('movies') || '[]');
+        // Admin login prompt
+        async function adminLogin() {
+            let username = prompt('Admin Username:', 'admin');
+            let password = prompt('Admin Password:', 'admin123');
+            if (!username || !password) return false;
+            const res = await fetch(API_URL + '/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                token = data.token;
+                return true;
+            } else {
+                alert('Login failed!');
+                return false;
+            }
+        }
+
+        // Fetch and render movies from backend
+        async function renderMovies() {
+            const res = await fetch(API_URL + '/api/movies');
+            const movies = await res.json();
             movieList.innerHTML = '';
-            movies.forEach((movie, idx) => {
+            movies.forEach((movie) => {
                 const div = document.createElement('div');
                 div.className = 'movie-item';
-                div.innerHTML = `<div class='movie-title'>${movie.title}</div><div class='movie-desc'>${movie.desc}</div><img src='${movie.poster}' alt='Poster' style='width:100%;max-width:180px;margin:10px 0;border-radius:6px;'><div style='color:#bbb;font-size:0.95rem;margin:6px 0;'>Video: <a href='${movie.videoUrl}' target='_blank' style='color:#3498db;'>${movie.videoUrl}</a></div><button onclick='removeMovie(${idx})' style='background:#e74c3c;margin-top:8px;'>Delete</button>`;
+                div.innerHTML = `<div class='movie-title'>${movie.title}</div><div class='movie-desc'>${movie.desc}</div><img src='${movie.poster}' alt='Poster' style='width:100%;max-width:180px;margin:10px 0;border-radius:6px;'><div style='color:#bbb;font-size:0.95rem;margin:6px 0;'>Video: <a href='${movie.videoUrl}' target='_blank' style='color:#3498db;'>${movie.videoUrl}</a></div><button onclick='removeMovie(${movie.id})' style='background:#e74c3c;margin-top:8px;'>Delete</button>`;
                 movieList.appendChild(div);
             });
         }
 
-        form.onsubmit = function(e) {
+        // Add movie via backend
+        form.onsubmit = async function(e) {
             e.preventDefault();
+            if (!token) {
+                const ok = await adminLogin();
+                if (!ok) return;
+            }
             const title = form.title.value.trim();
             const desc = form.desc.value.trim();
             const poster = form.poster.value.trim();
             const videoUrl = form.videoUrl.value.trim();
             if (!title || !desc || !poster || !videoUrl) return;
-            const movies = JSON.parse(localStorage.getItem('movies') || '[]');
-            movies.push({ title, desc, poster, videoUrl });
-            localStorage.setItem('movies', JSON.stringify(movies));
-            form.reset();
-            renderMovies();
+            const res = await fetch(API_URL + '/api/movies', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({ title, desc, poster, videoUrl })
+            });
+            if (res.ok) {
+                form.reset();
+            } else {
+                alert('Failed to add movie.');
+            }
         };
 
-        window.removeMovie = function(idx) {
-            const movies = JSON.parse(localStorage.getItem('movies') || '[]');
-            movies.splice(idx, 1);
-            localStorage.setItem('movies', JSON.stringify(movies));
-            renderMovies();
+        // Remove movie via backend
+        window.removeMovie = async function(id) {
+            if (!token) {
+                const ok = await adminLogin();
+                if (!ok) return;
+            }
+            const res = await fetch(API_URL + '/api/movies/' + id, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (!res.ok) alert('Failed to delete movie.');
         };
 
+        // Real-time updates
+        const socket = io(API_URL);
+        socket.on('movie_added', (movie) => {
+            renderMovies();
+        });
+        socket.on('movie_deleted', (id) => {
+            renderMovies();
+        });
+
+        // Initial load
         renderMovies();
     </script>
 </body>
