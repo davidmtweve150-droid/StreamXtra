@@ -85,6 +85,8 @@
             <textarea id="desc" name="desc" rows="3" required></textarea>
             <label for="poster">Poster Image URL</label>
             <input type="url" id="poster" name="poster" required>
+            <label for="videoUrl">Video Stream URL (HLS/MP4)</label>
+            <input type="url" id="videoUrl" name="videoUrl" placeholder="https://..." required>
             <button type="submit">Add Movie</button>
         </form>
         <div class="movie-list" id="movieList">
@@ -102,7 +104,7 @@
             movies.forEach((movie, idx) => {
                 const div = document.createElement('div');
                 div.className = 'movie-item';
-                div.innerHTML = `<div class='movie-title'>${movie.title}</div><div class='movie-desc'>${movie.desc}</div><img src='${movie.poster}' alt='Poster' style='width:100%;max-width:180px;margin:10px 0;border-radius:6px;'><button onclick='removeMovie(${idx})' style='background:#e74c3c;margin-top:8px;'>Delete</button>`;
+                div.innerHTML = `<div class='movie-title'>${movie.title}</div><div class='movie-desc'>${movie.desc}</div><img src='${movie.poster}' alt='Poster' style='width:100%;max-width:180px;margin:10px 0;border-radius:6px;'><div style='color:#bbb;font-size:0.95rem;margin:6px 0;'>Video: <a href='${movie.videoUrl}' target='_blank' style='color:#3498db;'>${movie.videoUrl}</a></div><button onclick='removeMovie(${idx})' style='background:#e74c3c;margin-top:8px;'>Delete</button>`;
                 movieList.appendChild(div);
             });
         }
@@ -112,9 +114,10 @@
             const title = form.title.value.trim();
             const desc = form.desc.value.trim();
             const poster = form.poster.value.trim();
-            if (!title || !desc || !poster) return;
+            const videoUrl = form.videoUrl.value.trim();
+            if (!title || !desc || !poster || !videoUrl) return;
             const movies = JSON.parse(localStorage.getItem('movies') || '[]');
-            movies.push({ title, desc, poster });
+            movies.push({ title, desc, poster, videoUrl });
             localStorage.setItem('movies', JSON.stringify(movies));
             form.reset();
             renderMovies();
