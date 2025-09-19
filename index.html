@@ -475,7 +475,6 @@ Stream Your Favorite
                         <li><a href="#">Movies</a></li>
                         <li><a href="#">Series</a></li>
                         <li><a href="#">Sports</a></li>
-                        <li><a href="#" style="color: var(--accent); font-weight: bold;">Admin</a></li>
                     </ul>
                 </nav>
             </div>
@@ -637,7 +636,6 @@ Stream Your Favorite
                         <li><a href="#">Movies</a></li>
                         <li><a href="#">Series</a></li>
                         <li><a href="#">Sports</a></li>
-                        <li><a href="#">Admin</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
@@ -669,33 +667,39 @@ Stream Your Favorite
     </footer>
 
     <script>
-        // Load movies from localStorage (admin.html) and display in Featured Movies
+        // Fetch movies from backend and display in Featured Movies
+        const API_URL = 'https://streamxtra-backend.onrender.com';
         function renderFeaturedMovies() {
             const container = document.getElementById('featured-movies');
             if (!container) return;
-            const movies = JSON.parse(localStorage.getItem('movies') || '[]');
-            container.innerHTML = '';
-            if (movies.length === 0) {
-                container.innerHTML = '<div style="color:#bbb;text-align:center;width:100%;">No featured movies yet. Admin can add movies.</div>';
-                return;
-            }
-            movies.forEach((movie, idx) => {
-                const card = document.createElement('div');
-                card.className = 'content-card';
-                // If videoUrl exists, show a play button overlay
-                let videoOverlay = '';
-                if (movie.videoUrl) {
-                    videoOverlay = `<button onclick=\"playMovie('${encodeURIComponent(movie.videoUrl)}')\" style=\"position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(44,62,80,0.8);border:none;border-radius:50%;padding:16px 20px;cursor:pointer;\"><i class='fas fa-play' style='font-size:1.5rem;color:#fff;'></i></button>`;
-                }
-                card.innerHTML = `
-                    <div class=\"content-img\" style=\"background-image:url('${movie.poster}');background-size:cover;background-position:center;position:relative;\">${videoOverlay}</div>
-                    <div class=\"content-info\">
-                        <h4>${movie.title}</h4>
-                        <p>${movie.desc}</p>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
+            fetch(API_URL + '/api/movies')
+                .then(res => res.json())
+                .then(movies => {
+                    container.innerHTML = '';
+                    if (!movies.length) {
+                        container.innerHTML = '<div style="color:#bbb;text-align:center;width:100%;">No featured movies yet.</div>';
+                        return;
+                    }
+                    movies.forEach((movie, idx) => {
+                        const card = document.createElement('div');
+                        card.className = 'content-card';
+                        let videoOverlay = '';
+                        if (movie.videoUrl) {
+                            videoOverlay = `<button onclick=\"playMovie('${encodeURIComponent(movie.videoUrl)}')\" style=\"position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(44,62,80,0.8);border:none;border-radius:50%;padding:16px 20px;cursor:pointer;\"><i class='fas fa-play' style='font-size:1.5rem;color:#fff;'></i></button>`;
+                        }
+                        card.innerHTML = `
+                            <div class=\"content-img\" style=\"background-image:url('${movie.poster}');background-size:cover;background-position:center;position:relative;\">${videoOverlay}</div>
+                            <div class=\"content-info\">
+                                <h4>${movie.title}</h4>
+                                <p>${movie.desc}</p>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                })
+                .catch(() => {
+                    container.innerHTML = '<div style="color:#bbb;text-align:center;width:100%;">Failed to load movies.</div>';
+                });
         }
         // Play movie in a modal video player
         function playMovie(url) {
@@ -719,12 +723,6 @@ Stream Your Favorite
             }
         }
         document.addEventListener('DOMContentLoaded', function() {
-            // Simulate loading effect for content cards
-            const contentCards = document.querySelectorAll('.content-card');
-            contentCards.forEach((card, index) => {
-                card.style.animation = `fadeIn 0.5s ease ${index * 0.1}s forwards`;
-                card.style.opacity = 0;
-            });
             renderFeaturedMovies();
         });
     </script>
