@@ -469,21 +469,33 @@ Stream Your Favorite
                     <h1>StreamXtra</h1>
                 </div>
                 <nav>
-                    <ul>
-                        <li><a href="#">Home</a></li>
-                        <li><a href="#">Live TV</a></li>
-                        <li><a href="#">Movies</a></li>
-                        <li><a href="#">Series</a></li>
-                        <li><a href="#">Sports</a></li>
+                    <ul id="nav-links">
+                        <li><a href="#home" data-section="home">Home</a></li>
+                        <li><a href="#livetv" data-section="livetv">Live TV</a></li>
+                        <li><a href="#movies" data-section="movies">Movies</a></li>
+                        <li><a href="#series" data-section="series">Series</a></li>
+                        <li><a href="#sports" data-section="sports">Sports</a></li>
                     </ul>
                 </nav>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <!-- Live TV Streaming Section -->
-    <section class="container" style="margin: 40px auto;">
+    <!-- SPA Sections -->
+    <section id="home" class="hero spa-section">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Stream Your Favorite Content Anytime, Anywhere</h2>
+                <p>Experience the ultimate streaming service with thousands of live TV channels, movies, series, and exclusive content in stunning 4K quality.</p>
+                <!-- Ad Placeholder -->
+                <div style="margin: 30px 0; background: #222; color: #fff; padding: 20px; border-radius: 8px; text-align: center;">
+                    <strong>Ad Space</strong><br>
+                    Your ad could be here!
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="livetv" class="container spa-section" style="margin: 40px auto; display:none;">
         <div class="section-title">
             <h2>Live TV Streaming</h2>
         </div>
@@ -507,18 +519,22 @@ Stream Your Favorite
             </div>
         </div>
     </section>
-    <section class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <h2>Stream Your Favorite Content Anytime, Anywhere</h2>
-                <p>Experience the ultimate streaming service with thousands of live TV channels, movies, series, and exclusive content in stunning 4K quality.</p>
-                <!-- Ad Placeholder -->
-                <div style="margin: 30px 0; background: #222; color: #fff; padding: 20px; border-radius: 8px; text-align: center;">
-                    <strong>Ad Space</strong><br>
-                    Your ad could be here!
-                </div>
-            </div>
+    <section id="movies" class="showcase container spa-section" style="display:none;">
+        <div class="category-title">
+            <h3>Featured Movies</h3>
+            <a href="#" class="view-all">View All</a>
         </div>
+        <div class="content-grid" id="featured-movies">
+            <!-- Movies from admin will be loaded here -->
+        </div>
+    </section>
+    <section id="series" class="container spa-section" style="display:none;">
+        <div class="section-title"><h2>Series</h2></div>
+        <div style="color:#bbb;text-align:center;">Series content coming soon!</div>
+    </section>
+    <section id="sports" class="container spa-section" style="display:none;">
+        <div class="section-title"><h2>Sports</h2></div>
+        <div style="color:#bbb;text-align:center;">Sports content coming soon!</div>
     </section>
 
     <!-- Features Section -->
@@ -651,13 +667,11 @@ Stream Your Favorite
                 </div>
                 <div class="footer-column">
                     <h3>Download Apps</h3>
-                    <ul>
-                        <li><a href="#">Android App</a></li>
-                        <li><a href="#">iOS App</a></li>
-                        <li><a href="#">Smart TV App</a></li>
-                        <li><a href="#">Fire TV</a></li>
-                        <li><a href="#">Game Consoles</a></li>
-                    </ul>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <a href="https://example.com/streamxtra-android.apk" class="btn" style="background:#27ae60;color:#fff;min-width:120px;text-align:center;" download>Android</a>
+                        <a href="https://example.com/streamxtra-ios.ipa" class="btn" style="background:#2980b9;color:#fff;min-width:120px;text-align:center;" download>iOS</a>
+                    </div>
+                    <small style="color:#bbb;display:block;margin-top:8px;">Coming soon to Smart TV, Fire TV, and Game Consoles.</small>
                 </div>
             </div>
             <div class="copyright">
@@ -667,62 +681,95 @@ Stream Your Favorite
     </footer>
 
     <script>
-        // Fetch movies from backend and display in Featured Movies
-        const API_URL = 'https://streamxtra-backend.onrender.com';
-        function renderFeaturedMovies() {
-            const container = document.getElementById('featured-movies');
-            if (!container) return;
-            fetch(API_URL + '/api/movies')
-                .then(res => res.json())
-                .then(movies => {
-                    container.innerHTML = '';
-                    if (!movies.length) {
-                        container.innerHTML = '<div style="color:#bbb;text-align:center;width:100%;">No featured movies yet.</div>';
-                        return;
-                    }
-                    movies.forEach((movie, idx) => {
-                        const card = document.createElement('div');
-                        card.className = 'content-card';
-                        let videoOverlay = '';
-                        if (movie.videoUrl) {
-                            videoOverlay = `<button onclick=\"playMovie('${encodeURIComponent(movie.videoUrl)}')\" style=\"position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(44,62,80,0.8);border:none;border-radius:50%;padding:16px 20px;cursor:pointer;\"><i class='fas fa-play' style='font-size:1.5rem;color:#fff;'></i></button>`;
-                        }
-                        card.innerHTML = `
-                            <div class=\"content-img\" style=\"background-image:url('${movie.poster}');background-size:cover;background-position:center;position:relative;\">${videoOverlay}</div>
-                            <div class=\"content-info\">
-                                <h4>${movie.title}</h4>
-                                <p>${movie.desc}</p>
-                            </div>
-                        `;
-                        container.appendChild(card);
-                    });
-                })
-                .catch(() => {
-                    container.innerHTML = '<div style="color:#bbb;text-align:center;width:100%;">Failed to load movies.</div>';
-                });
-        }
-        // Play movie in a modal video player
-        function playMovie(url) {
-            url = decodeURIComponent(url);
-            let modal = document.getElementById('movie-modal');
-            if (!modal) {
-                modal = document.createElement('div');
-                modal.id = 'movie-modal';
-                modal.style.position = 'fixed';
-                modal.style.top = 0;
-                modal.style.left = 0;
-                modal.style.width = '100vw';
-                modal.style.height = '100vh';
-                modal.style.background = 'rgba(0,0,0,0.85)';
-                modal.style.display = 'flex';
-                modal.style.alignItems = 'center';
-                modal.style.justifyContent = 'center';
-                modal.style.zIndex = 9999;
-                modal.innerHTML = `<div style='position:relative;width:90vw;max-width:700px;'><button onclick='document.getElementById(\"movie-modal\").remove()' style='position:absolute;top:-40px;right:0;background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:8px 16px;cursor:pointer;'>Close</button><video src='${url}' controls autoplay style='width:100%;border-radius:8px;background:#000;'></video></div>`;
-                document.body.appendChild(modal);
-            }
-        }
+        // SPA navigation and smooth scroll
         document.addEventListener('DOMContentLoaded', function() {
+            // SPA navigation
+            const navLinks = document.querySelectorAll('#nav-links a');
+            const sections = document.querySelectorAll('.spa-section');
+            function showSection(sectionId) {
+                sections.forEach(sec => sec.style.display = 'none');
+                const el = document.getElementById(sectionId);
+                if (el) el.style.display = '';
+            }
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = link.getAttribute('data-section');
+                    if (section) {
+                        showSection(section);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+            // Default to home
+            showSection('home');
+
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const href = anchor.getAttribute('href');
+                    if (href && href.length > 1 && document.getElementById(href.substring(1))) {
+                        e.preventDefault();
+                        document.getElementById(href.substring(1)).scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            // Fetch movies from backend and display in Featured Movies
+            const API_URL = 'https://streamxtra-backend.onrender.com';
+            function renderFeaturedMovies() {
+                const container = document.getElementById('featured-movies');
+                if (!container) return;
+                fetch(API_URL + '/api/movies')
+                    .then(res => res.json())
+                    .then(movies => {
+                        container.innerHTML = '';
+                        if (!movies.length) {
+                            container.innerHTML = '<div style="color:#bbb;text-align:center;width:100%;">No featured movies yet.</div>';
+                            return;
+                        }
+                        movies.forEach((movie, idx) => {
+                            const card = document.createElement('div');
+                            card.className = 'content-card';
+                            let videoOverlay = '';
+                            if (movie.videoUrl) {
+                                videoOverlay = `<button onclick=\"playMovie('${encodeURIComponent(movie.videoUrl)}')\" style=\"position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(44,62,80,0.8);border:none;border-radius:50%;padding:16px 20px;cursor:pointer;\"><i class='fas fa-play' style='font-size:1.5rem;color:#fff;'></i></button>`;
+                            }
+                            card.innerHTML = `
+                                <div class=\"content-img\" style=\"background-image:url('${movie.poster}');background-size:cover;background-position:center;position:relative;\">${videoOverlay}</div>
+                                <div class=\"content-info\">
+                                    <h4>${movie.title}</h4>
+                                    <p>${movie.desc}</p>
+                                </div>
+                            `;
+                            container.appendChild(card);
+                        });
+                    })
+                    .catch(() => {
+                        container.innerHTML = '<div style="color:#bbb;text-align:center;width:100%;">Failed to load movies.</div>';
+                    });
+            }
+            // Play movie in a modal video player
+            window.playMovie = function(url) {
+                url = decodeURIComponent(url);
+                let modal = document.getElementById('movie-modal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'movie-modal';
+                    modal.style.position = 'fixed';
+                    modal.style.top = 0;
+                    modal.style.left = 0;
+                    modal.style.width = '100vw';
+                    modal.style.height = '100vh';
+                    modal.style.background = 'rgba(0,0,0,0.85)';
+                    modal.style.display = 'flex';
+                    modal.style.alignItems = 'center';
+                    modal.style.justifyContent = 'center';
+                    modal.style.zIndex = 9999;
+                    modal.innerHTML = `<div style='position:relative;width:90vw;max-width:700px;'><button onclick='document.getElementById(\"movie-modal\").remove()' style='position:absolute;top:-40px;right:0;background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:8px 16px;cursor:pointer;'>Close</button><video src='${url}' controls autoplay style='width:100%;border-radius:8px;background:#000;'></video></div>`;
+                    document.body.appendChild(modal);
+                }
+            };
             renderFeaturedMovies();
         });
     </script>
