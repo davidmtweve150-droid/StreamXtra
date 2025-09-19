@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamXtra Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #181c22;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        .admin-container {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #232a34;
+            border-radius: 10px;
+            padding: 30px 40px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 18px;
+            border: none;
+            border-radius: 5px;
+            background: #1a2027;
+            color: #fff;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #217dbb;
+        }
+        .movie-list {
+            margin-top: 40px;
+        }
+        .movie-item {
+            background: #222831;
+            border-radius: 6px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+        }
+        .movie-title {
+            font-weight: 600;
+        }
+        .movie-desc {
+            color: #bbb;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h2>Admin: Upload Movie</h2>
+        <form id="movieForm">
+            <label for="title">Movie Title</label>
+            <input type="text" id="title" name="title" required>
+            <label for="desc">Description</label>
+            <textarea id="desc" name="desc" rows="3" required></textarea>
+            <label for="poster">Poster Image URL</label>
+            <input type="url" id="poster" name="poster" required>
+            <button type="submit">Add Movie</button>
+        </form>
+        <div class="movie-list" id="movieList">
+            <!-- Movies will appear here -->
+        </div>
+    </div>
+    <script>
+        // Simple local storage movie manager
+        const form = document.getElementById('movieForm');
+        const movieList = document.getElementById('movieList');
+
+        function renderMovies() {
+            const movies = JSON.parse(localStorage.getItem('movies') || '[]');
+            movieList.innerHTML = '';
+            movies.forEach((movie, idx) => {
+                const div = document.createElement('div');
+                div.className = 'movie-item';
+                div.innerHTML = `<div class='movie-title'>${movie.title}</div><div class='movie-desc'>${movie.desc}</div><img src='${movie.poster}' alt='Poster' style='width:100%;max-width:180px;margin:10px 0;border-radius:6px;'><button onclick='removeMovie(${idx})' style='background:#e74c3c;margin-top:8px;'>Delete</button>`;
+                movieList.appendChild(div);
+            });
+        }
+
+        form.onsubmit = function(e) {
+            e.preventDefault();
+            const title = form.title.value.trim();
+            const desc = form.desc.value.trim();
+            const poster = form.poster.value.trim();
+            if (!title || !desc || !poster) return;
+            const movies = JSON.parse(localStorage.getItem('movies') || '[]');
+            movies.push({ title, desc, poster });
+            localStorage.setItem('movies', JSON.stringify(movies));
+            form.reset();
+            renderMovies();
+        };
+
+        window.removeMovie = function(idx) {
+            const movies = JSON.parse(localStorage.getItem('movies') || '[]');
+            movies.splice(idx, 1);
+            localStorage.setItem('movies', JSON.stringify(movies));
+            renderMovies();
+        };
+
+        renderMovies();
+    </script>
+</body>
+</html>
