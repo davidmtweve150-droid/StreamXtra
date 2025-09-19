@@ -4,8 +4,12 @@ const multer = require('multer');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
+const { Server } = require('socket.io');
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: '*' } });
 const PORT = process.env.PORT || 4000;
 const SECRET = process.env.JWT_SECRET || 'streamxtra_secret';
 
@@ -13,10 +17,8 @@ app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Simple in-memory DB (replace with real DB for production)
 let movies = [];
 
-// Multer setup for file uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const dir = path.join(__dirname, 'uploads');
@@ -29,7 +31,6 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// Admin login (hardcoded for demo)
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body;
   if (username === 'admin' && password === 'admin123') {
@@ -39,7 +40,6 @@ app.post('/api/admin/login', (req, res) => {
   res.status(401).json({ error: 'Invalid credentials' });
 });
 
-// Auth middleware
 function auth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader) return res.status(401).json({ error: 'No token' });
@@ -52,12 +52,10 @@ function auth(req, res, next) {
   }
 }
 
-// Get all movies
 app.get('/api/movies', (req, res) => {
   res.json(movies);
 });
 
-// Add a movie (admin only)
 app.post('/api/movies', auth, upload.single('video'), (req, res) => {
   const { title, desc } = req.body;
   let poster = req.body.poster;
@@ -67,16 +65,22 @@ app.post('/api/movies', auth, upload.single('video'), (req, res) => {
   }
   const movie = { id: Date.now(), title, desc, poster, videoUrl };
   movies.push(movie);
+  io.emit('movie_added', movie); // Real-time event
   res.json(movie);
 });
 
-// Delete a movie (admin only)
 app.delete('/api/movies/:id', auth, (req, res) => {
   const id = parseInt(req.params.id);
   movies = movies.filter(m => m.id !== id);
+  io.emit('movie_deleted', id); // Real-time event
   res.json({ success: true });
 });
 
-app.listen(PORT, () => {
-  console.log(`StreamXtra backend running on port ${PORT}`);
+// Real-time connections
+io.on('connection', (socket) => {
+  console.log('Admin connected for real-time updates');
+});
+
+server.listen(PORT, () => {
+  console.log(`StreamXtra backend with real-time running on port ${PORT}`);
 });
